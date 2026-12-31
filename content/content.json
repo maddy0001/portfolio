@@ -2,7 +2,7 @@
   "site": {
     "title": "Madhusuthanan Gunasekaran, AI/ML Engineer",
     "description": "Portfolio of Madhusuthanan Gunasekaran, an M.Tech Data Science student at SRM who builds multi-agent systems, machine learning models and the products around them.",
-    "theme": "gargantua",
+    "theme": "mono",
     "themePicker": true
   },
   "layout": [
