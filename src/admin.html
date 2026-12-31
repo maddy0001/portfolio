@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Edit portfolio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div id="gate"><p class="wait">Opening the editor…</p></div>
+<div id="editor" hidden>
+  <header class="top">
+    <strong>Edit portfolio</strong>
+    <span id="state" role="status"></span>
+    <div class="acts">
+      <button id="swap" class="b">Preview</button>
+      <button id="discard" class="b" disabled>Discard changes</button>
+      <button id="publish" class="b main" disabled>Publish</button>
+    </div>
+  </header>
+  <nav id="tabs" aria-label="What to edit"></nav>
+  <main id="form"></main>
+  <aside id="view"><iframe id="frame" title="Live preview of your site"></iframe></aside>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>

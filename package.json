@@ -1,0 +1,9 @@
+{
+  "name": "madhusuthanan-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "build": "node build.mjs", "dev": "node dev.mjs" },
+  "engines": { "node": ">=20" }
+}

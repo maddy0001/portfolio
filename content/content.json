@@ -1,0 +1,324 @@
+{
+  "site": {
+    "title": "Madhusuthanan Gunasekaran, AI/ML Engineer",
+    "description": "Portfolio of Madhusuthanan Gunasekaran, an M.Tech Data Science student at SRM who builds multi-agent systems, machine learning models and the products around them."
+  },
+  "layout": [
+    { "id": "journey", "nav": "Journey", "show": true },
+    { "id": "stack", "nav": "Stack", "show": true },
+    { "id": "projects", "nav": "Projects", "show": true },
+    { "id": "wins", "nav": "Wins", "show": true },
+    { "id": "quotes", "nav": "Quotes", "show": true },
+    { "id": "extra", "nav": "More", "show": true },
+    { "id": "contact", "nav": "Contact", "show": true }
+  ],
+  "profile": {
+    "name": "Madhusuthanan Gunasekaran",
+    "logo": "MADHUSUTHANAN GUNASEKARAN",
+    "nameWide": "MADHUSUTHANAN\nGUNASEKARAN",
+    "nameNarrow": "MADHUSUTHANAN\nGUNASEKARAN",
+    "tag": "M.Tech Data Science, SRM Chennai",
+    "roles": ["AI/ML Engineer", "Building multi-agent systems", "Data Science at SRM", "Technical Lead at Devvit", "Training models, then shipping them"],
+    "facts": [
+      { "value": "9.00", "label": "M.Tech CGPA" },
+      { "value": "3", "label": "hackathon finals" },
+      { "value": "6", "label": "projects built" },
+      { "value": "0.989", "label": "best R² on V-FAB" }
+    ],
+    "tools": ["PyTorch", "React", "TensorFlow", "GitHub", "Python", "LangGraph", "LangChain", "CrewAI", "Docker", "RAG"],
+    "resume": "/uploads/madhusuthanan-gunasekaran-resume.pdf",
+    "footer": "Chennai, India"
+  },
+  "journey": {
+    "heading": "Where\nI've *been*",
+    "about": "I studied computer science and started out building web apps. Now I work on **machine learning** and **LLM agents**, and I like taking a model all the way to a working product: a plasma reactor twin, a **debate coach**, a water quality alarm.",
+    "educationHeading": "Education"
+  },
+  "experience": [
+    {
+      "company": "Infosys Springboard",
+      "role": "AI Intern, Internship 7.0 (B2)",
+      "place": "Virtual",
+      "when": "Jul 2026 – Sep 2026",
+      "current": false,
+      "intro": "Track: Agentic AI Debate Coaching and Intelligent Presentation Analysis Platform.",
+      "points": [
+        "Completed the internship and earned the certificate of completion.",
+        "Built ClashLab, a full-stack AI coaching platform for debate and presentation practice.",
+        "Gave learners, debate coaches, educators and admins their own dashboards and access rules."
+      ],
+      "tags": ["LangGraph", "FastAPI", "React", "Supabase", "Gemini"],
+      "hidden": false
+    },
+    {
+      "company": "IIT Gandhinagar",
+      "role": "Summer Research Intern, SRIP 2026",
+      "place": "Gandhinagar, Gujarat",
+      "when": "May 2026 – Jul 2026",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Built machine learning surrogate models for a PECVD reactor digital twin. They predict deposition rate, film thickness and non-uniformity.",
+        "Compared six regression algorithms with 5-fold cross-validation and chose CatBoost, with test R² between 0.982 and 0.989.",
+        "Worked under Tarun Agarwal to serve the models over a FastAPI REST API that feeds a Unity 3D environment in real time."
+      ],
+      "tags": ["CatBoost", "FastAPI", "Unity 3D"],
+      "hidden": false
+    },
+    {
+      "company": "Devvit",
+      "role": "Founding Team, Technical Lead & Community",
+      "place": "Chennai, Tamil Nadu",
+      "when": "Apr 2026 – Present",
+      "current": true,
+      "intro": "Early-stage startup. I'm on the founding team and lead the technical and community side.",
+      "points": [],
+      "tags": [],
+      "hidden": false
+    },
+    {
+      "company": "AICTE EduSkills & Google for Developers",
+      "role": "AI-ML Virtual Intern",
+      "place": "Virtual",
+      "when": "Jan 2026 – Mar 2026",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Completed a 10-week AI-ML virtual internship under the National Internship Portal.",
+        "Worked through supervised and unsupervised ML, deep learning, NLP and generative AI on real-world datasets.",
+        "Finished with Grade O (Outstanding), the highest band (90–100)."
+      ],
+      "tags": ["Deep learning", "NLP", "Generative AI"],
+      "hidden": false
+    },
+    {
+      "company": "Zidio Development",
+      "role": "Data Science & Analytics Intern",
+      "place": "Remote",
+      "when": "Apr 2025 – Jul 2025",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Built end-to-end data pipelines for exploratory analysis and predictive modelling.",
+        "Developed dashboards and automated reports that cut manual data processing time by 40%.",
+        "Used feature engineering, statistical analysis and model evaluation to answer business questions."
+      ],
+      "tags": ["Data pipelines", "Dashboards"],
+      "hidden": false
+    },
+    {
+      "company": "NextGen AI Frameworks",
+      "role": "AI/ML Engineer Intern",
+      "place": "Remote",
+      "when": "Sep 2024 – Nov 2024",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Developed and deployed machine learning models for business applications.",
+        "Added data quality checks, feature engineering and reproducible ML workflows, with documentation.",
+        "Explained model results to stakeholders so they could act on them."
+      ],
+      "tags": ["Machine learning", "MLOps"],
+      "hidden": false
+    },
+    {
+      "company": "Salesforce Virtual Internship, AICTE",
+      "role": "Salesforce Administrator Intern",
+      "place": "Online",
+      "when": "Oct 2022 – Dec 2022",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Improved CRM workflows and data management in Salesforce.",
+        "Created reports and dashboards for stakeholder decisions."
+      ],
+      "tags": ["Salesforce", "CRM"],
+      "hidden": false
+    },
+    {
+      "company": "IVTL Infoview Technologies",
+      "role": "Web Developer Trainee (Apprenticeship)",
+      "place": "Remote Dev Centre",
+      "when": "Oct 2021 – Sep 2022",
+      "current": false,
+      "intro": "",
+      "points": [
+        "Co-developed a full-stack CRUD web application with React.js, Node.js and MongoDB.",
+        "Designed RESTful APIs and database schemas, with CI/CD-aware deployment."
+      ],
+      "tags": ["React.js", "Node.js", "MongoDB"],
+      "hidden": false
+    }
+  ],
+  "education": [
+    { "degree": "M.Tech, Data Science", "school": "SRM Institute of Science and Technology", "place": "Kattankulathur", "when": "Aug 2025 – Present", "score": "CGPA 9.00 / 10", "hidden": false },
+    { "degree": "B.E., Computer Science & Engineering", "school": "K.S. Rangasamy College of Technology", "place": "Tiruchengode", "when": "Jul 2019 – Apr 2023", "score": "CGPA 8.76 / 10", "hidden": false },
+    { "degree": "12th Standard (HSC)", "school": "Montfort Matriculation Higher Secondary School", "place": "Kolathur, Salem", "when": "Apr 2019", "score": "69.16%", "hidden": true },
+    { "degree": "10th Standard (SSLC)", "school": "Montfort Matriculation Higher Secondary School", "place": "Kolathur, Salem", "when": "May 2017", "score": "93.4%", "hidden": true }
+  ],
+  "stack": {
+    "heading": "What I *work on*",
+    "terminalTitle": "madhu@lab: ~/v-fab",
+    "terminal": [
+      "$ python train.py --folds 5",
+      "comparing 6 regression algorithms ..... ok",
+      "targets: deposition rate, thickness, non-uniformity",
+      "best model: CatBoost, test R² 0.982 to 0.989",
+      "$ uvicorn app.main:app",
+      "serving predictions to the Unity 3D reactor",
+      "$ git push origin main  # ship it",
+      "$ tars --humor 75 --honesty 90",
+      "TARS: settings confirmed. ready for launch"
+    ]
+  },
+  "capabilities": [
+    { "title": "LLM agents & RAG", "text": "Multi-agent systems with LangGraph and CrewAI, retrieval over ChromaDB and pgvector, and fallback providers so a rate limit doesn't stop a run.", "hidden": false },
+    { "title": "Machine learning", "text": "CatBoost surrogates for a plasma reactor, BiLSTM forecasts, Isolation Forest for anomalies, and SHAP to explain what a model saw.", "hidden": false },
+    { "title": "Backend & MLOps", "text": "FastAPI services with JWT auth and live streaming, backed by MLflow, Docker, GitHub Actions and SQL or Mongo databases.", "hidden": false },
+    { "title": "Full-stack apps", "text": "React and Vite front ends with charts and dashboards, so the people a model is for can use it.", "hidden": false }
+  ],
+  "skills": [
+    { "group": "Programming", "items": ["Python", "Java (OOPs)", "JavaScript", "SQL", "C"], "hidden": false },
+    { "group": "AI and ML", "items": ["Scikit-Learn", "PyTorch", "TensorFlow", "Pandas", "NumPy", "Matplotlib", "Seaborn", "NLP", "Transformers"], "hidden": false },
+    { "group": "Generative AI", "items": ["LangChain", "RAG", "Multi-Agent Systems", "CrewAI", "LLM Fine-tuning", "Prompt Engineering", "ChromaDB", "Groq", "Gemini API", "NVIDIA NIM", "XTTS"], "hidden": false },
+    { "group": "MLOps and data", "items": ["MLflow", "Docker", "Git", "GitHub Actions", "CI/CD", "FastAPI", "Flask", "Apache Kafka (basic)", "SQLAlchemy", "SQLite", "MySQL", "MongoDB", "ETL"], "hidden": false },
+    { "group": "Web", "items": ["React.js", "Node.js", "HTML", "CSS", "Bootstrap", "REST APIs", "Vite", "JWT Auth"], "hidden": false },
+    { "group": "Cloud and hardware", "items": ["AWS", "Linux", "Streamlit", "Postman", "Bitbucket", "Jetson Orin Nano", "Raspberry Pi"], "hidden": false }
+  ],
+  "projectsIntro": {
+    "heading": "Things I *built*",
+    "text": "From an AI debate coach to a virtual plasma reactor. Drag, swipe or use the arrow keys."
+  },
+  "projects": [
+    {
+      "title": "ClashLab",
+      "subtitle": "AI debate coach and presentation analysis, 2026",
+      "badge": "Infosys Springboard",
+      "text": "Practise a debate against an AI opponent while a separate AI judge scores each round, or record a talk and get feedback on pace, filler words and delivery. It uses four kinds of agent: a fixed RAG pipeline, a multi-agent debate, a research loop and a coach that picks its own tools. If Gemini fails, Groq takes over.",
+      "stats": [{ "value": "4", "label": "agent patterns" }, { "value": "54", "label": "API checks" }, { "value": "4", "label": "user roles" }],
+      "tags": ["LangGraph", "FastAPI", "React", "Supabase", "pgvector", "Gemini", "Groq"],
+      "code": "https://github.com/maddy0001/debate-coach-platform",
+      "live": "",
+      "image": "",
+      "hidden": false
+    },
+    {
+      "title": "V-FAB",
+      "subtitle": "PECVD multiscale digital twin, IITGN SRIP 2026",
+      "badge": "Research",
+      "text": "An interactive virtual reactor for growing silicon nitride thin films. One model learns from semi-empirical equations for NH3-free recipes, the other from a published 1,000-row dataset. Both sit behind one FastAPI app and answer a 3D interface in milliseconds, in place of slow physics simulations.",
+      "stats": [{ "value": "0.989", "label": "best test R²" }, { "value": "6", "label": "algorithms compared" }, { "value": "1,000", "label": "published rows" }],
+      "tags": ["CatBoost", "FastAPI", "Unity 3D", "Python"],
+      "code": "",
+      "live": "",
+      "image": "",
+      "hidden": false
+    },
+    {
+      "title": "AutoFlow AI",
+      "subtitle": "Autonomous placement coach, StudAI Foundry 2026",
+      "badge": "Finalist",
+      "text": "Six agents read a student's resume and write a personal 30-day AI/ML placement roadmap with nobody in the loop. It retrieves from 52 real job descriptions and falls back from Groq to NVIDIA NIM to Gemini under rate limits. It also syncs LeetCode, exports to calendar and streams progress live.",
+      "stats": [{ "value": "6", "label": "agents" }, { "value": "52", "label": "real job descriptions" }, { "value": "30", "label": "day roadmap" }],
+      "tags": ["CrewAI", "FastAPI", "ChromaDB", "React", "TypeScript", "TailwindCSS"],
+      "code": "https://github.com/maddy0001/autoflow-ai",
+      "live": "",
+      "image": "",
+      "hidden": false
+    },
+    {
+      "title": "AgentReady Score",
+      "subtitle": "Retail API diagnostics, SAP × Great Lakes 2026",
+      "badge": "Finalist",
+      "text": "Scores how ready a retailer is for AI shopping agents. A Random Forest trained on 100K real Olist orders gives the score, an Isolation Forest flags odd return patterns, and the dashboard ranks fixes by yearly revenue impact.",
+      "stats": [{ "value": "0.94", "label": "model R²" }, { "value": "2.1", "label": "mean abs. error" }, { "value": "100K", "label": "real orders" }],
+      "tags": ["Random Forest", "Isolation Forest", "React", "Recharts", "FastAPI", "SQLAlchemy"],
+      "code": "https://github.com/maddy0001/AgentReady-Score",
+      "live": "",
+      "image": "",
+      "hidden": false
+    },
+    {
+      "title": "Water Early Warning",
+      "subtitle": "Contamination alerts, M.Tech project",
+      "badge": "M.Tech",
+      "text": "Watches water quality and warns before it turns unsafe. An ensemble classifies potability with 73.2% accuracy, a BiLSTM with attention forecasts pH 24 hours ahead, and SHAP explains each alert on a four-level scale from normal to critical.",
+      "stats": [{ "value": "90.9%", "label": "anomaly F1" }, { "value": "<50ms", "label": "alert latency" }, { "value": "0.912", "label": "forecast R²" }],
+      "tags": ["XGBoost", "BiLSTM-Attention", "Isolation Forest", "SHAP"],
+      "code": "https://github.com/maddy0001/water-quality-early-warning",
+      "live": "",
+      "image": "",
+      "hidden": false
+    },
+    {
+      "title": "ResearchMind",
+      "subtitle": "AI research assistant",
+      "badge": "RAG",
+      "text": "Reads academic papers, searches them by meaning and answers questions across several sources, with citations. Researchers can query, compare and summarise literature in seconds.",
+      "stats": [{ "value": "RAG", "label": "semantic search" }, { "value": "PDF", "label": "and web sources" }, { "value": "Cited", "label": "answers" }],
+      "tags": ["LangChain", "ChromaDB", "RAG", "Python"],
+      "code": "https://github.com/maddy0001/ResearchMind",
+      "live": "",
+      "image": "",
+      "hidden": false
+    }
+  ],
+  "wins": {
+    "heading": "Wins & *certificates*",
+    "awardsHeading": "Achievements",
+    "certificatesHeading": "Certificates",
+    "quotesHeading": "Quotes I keep"
+  },
+  "awards": [
+    { "rank": "Top 5", "name": "TANFINET Hackathon, NetFault-AI", "when": "2026", "link": "", "hidden": false },
+    { "rank": "Finalist", "name": "StudAI Foundry Hackathon, AutoFlow AI", "when": "2026", "link": "", "hidden": false },
+    { "rank": "Finalist", "name": "SAP × Great Lakes HackFest, AgentReady Score", "when": "2026", "link": "", "hidden": false },
+    { "rank": "Grade O", "name": "AICTE EduSkills AI-ML Internship", "when": "2026", "link": "", "hidden": false }
+  ],
+  "certificates": [
+    { "name": "Agentic AI Internship 7.0", "issuer": "Infosys Springboard", "link": "", "hidden": false },
+    { "name": "Certified Cloud Practitioner", "issuer": "AWS", "link": "", "hidden": false },
+    { "name": "Certified AI Practitioner", "issuer": "AWS", "link": "", "hidden": false },
+    { "name": "Certified Software Tester", "issuer": "ISTQB", "link": "", "hidden": false },
+    { "name": "SnowPro Associate: Platform", "issuer": "Snowflake", "link": "", "hidden": false },
+    { "name": "Programming Essentials in Python", "issuer": "Cisco / OpenEDG", "link": "", "hidden": false },
+    { "name": "Introduction to Cybersecurity", "issuer": "Cisco", "link": "", "hidden": false },
+    { "name": "Internet of Things", "issuer": "NPTEL", "link": "", "hidden": false },
+    { "name": "Cloud Computing 101", "issuer": "AWS Educate", "link": "", "hidden": false }
+  ],
+  "quotesIntro": {
+    "heading": "Lines I *keep*",
+    "text": "Movie lines for the long training runs.",
+    "clock": true
+  },
+  "quotes": [
+    { "text": "We used to look up at the sky and wonder at our place in the stars. Now we just look down and worry about our place in the dirt.", "by": "Interstellar (2014)", "hidden": false },
+    { "text": "If you solve enough problems, you get to come home.", "by": "The Martian (2015)", "hidden": false },
+    { "text": "You mustn't be afraid to dream a little bigger, darling.", "by": "Inception (2010)", "hidden": false },
+    { "text": "Sometimes it is the people no one imagines anything of who do the things that no one can imagine.", "by": "The Imitation Game (2014)", "hidden": false },
+    { "text": "Why do we fall? So that we can learn to pick ourselves up.", "by": "Batman Begins (2005)", "hidden": false },
+    { "text": "Mankind was born on Earth. It was never meant to die here.", "by": "Interstellar (2014)", "hidden": false }
+  ],
+  "extra": [
+    {
+      "title": "Outside *the lab*",
+      "text": "",
+      "items": [
+        { "title": "Hackathon project lead", "subtitle": "AutoFlow AI, NetFault-AI and AgentReady Score teams", "when": "2026", "text": "", "link": "" },
+        { "title": "Freelance graphic designer", "subtitle": "Also ran digital literacy sessions on blockchain, AI and NFTs, online and offline", "when": "", "text": "", "link": "" },
+        { "title": "Languages", "subtitle": "English and Tamil (fluent), Telugu (conversational)", "when": "", "text": "", "link": "" }
+      ],
+      "hidden": false
+    }
+  ],
+  "contact": {
+    "heading": "Say\n*hello.*",
+    "ship": true,
+    "text": "I'm open to AI/ML roles, research collaborations and good problems to solve. Email is the fastest way to reach me."
+  },
+  "links": [
+    { "label": "Email", "url": "mailto:madhusudhanan0001@gmail.com", "hidden": false },
+    { "label": "GitHub", "url": "https://github.com/maddy0001", "hidden": false },
+    { "label": "LinkedIn", "url": "https://linkedin.com/in/madhusuthanan-g-7a67b5213/", "hidden": false }
+  ]
+}
