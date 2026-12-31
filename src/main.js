@@ -7,6 +7,26 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let data, detailHTML;
 
+/* ---------- colours: every canvas reads the theme from the page's CSS ---------- */
+const pal = {}, repaint = [];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), css3 = a => `rgb(${a.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',')})`;
+const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function readTheme() { const s = getComputedStyle(document.documentElement); for (const k of ['bg', 'panel', 'fg', 'acc', 'acc2']) pal[k] = rgb(s.getPropertyValue('--' + k).trim()); $('meta[name=theme-color]')?.setAttribute('content', css3(pal.bg)); }
+const onTheme = f => repaint.push(f);
+function setTheme(id) {
+  const go = () => { document.documentElement.dataset.theme = id; readTheme(); for (const f of repaint) try { f(); } catch (e) { console.error(e); } $$('#thm [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === id)); };
+  document.startViewTransition && !reduce ? document.startViewTransition(go) : go();
+}
+function themeMenu() {
+  const box = $('#thm'); if (!box) return;
+  const b = $('button', box), open = o => { box.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  $$('[data-t]', box).forEach(x => x.setAttribute('aria-pressed', x.dataset.t === document.documentElement.dataset.theme));
+  b.onclick = () => { open(!box.classList.contains('open')); sfx.wood(); };
+  $('ul', box).onclick = e => { const t = e.target.closest('[data-t]'); if (!t) return; setTheme(t.dataset.t); try { localStorage.setItem('theme', t.dataset.t); } catch {} open(false); b.focus(); sfx.orb(); };
+  document.addEventListener('click', e => { if (!box.contains(e.target)) open(false); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); b.focus(); } });
+}
+
 /* ---------- sound: synthesised, off until switched on ---------- */
 const sfx = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -76,21 +96,22 @@ function heroName() {
   const hero = $('#home'), cv = $('#nameCanvas'), slot = $('#nameSlot');
   const gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
   if (!gl) return;
-  const VS = 'attribute vec4 p;uniform vec2 v,c,r;uniform float s;varying float b;' +
+  const VS = 'attribute vec4 p;uniform vec2 v,c,r;uniform float s,w;varying float b,h;' +
     'void main(){float a=cos(r.x),d=sin(r.x),e=cos(r.y),g=sin(r.y);vec3 q=vec3(p.x*a+p.z*d,p.y,p.z*a-p.x*d);q=vec3(q.x,q.y*e-q.z*g,q.y*g+q.z*e);' +
-    'float k=1300./max(200.,1300.-q.z);vec2 o=(c+q.xy*k)/v*2.-1.;gl_Position=vec4(o.x,-o.y,0.,1.);gl_PointSize=s*k;b=p.w*clamp(.55+k*.45,.3,1.25);}';
-  const FS = 'precision mediump float;varying float b;void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);if(r>1.)discard;' +
-    'float l=max(0.,dot(vec3(d.x,d.y,sqrt(1.-r)),vec3(-.42,-.52,.74)));float a=smoothstep(1.,.7,r);gl_FragColor=vec4(vec3(min(1.,b*(.3+.85*l)))*a,a);}';
+    'float k=1300./max(200.,1300.-q.z);vec2 o=(c+q.xy*k)/v*2.-1.;gl_Position=vec4(o.x,-o.y,0.,1.);gl_PointSize=s*k;b=p.w*clamp(.55+k*.45,.3,1.25);h=clamp(p.x/w+.5,0.,1.);}';
+  const FS = 'precision mediump float;uniform vec3 A,B;varying float b,h;void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);if(r>1.)discard;' +
+    'float l=max(0.,dot(vec3(d.x,d.y,sqrt(1.-r)),vec3(-.42,-.52,.74)));float a=smoothstep(1.,.7,r);gl_FragColor=vec4(min(vec3(1.),mix(A,B,h)*b*(.3+.85*l)+pow(l,9.)*b*.3)*a,a);}';
   const prg = gl.createProgram();
   for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prg, s); }
   gl.linkProgram(prg);
   if (!gl.getProgramParameter(prg, gl.LINK_STATUS)) return;
   gl.useProgram(prg);
-  const U = n => gl.getUniformLocation(prg, n), uv = U('v'), uc = U('c'), ur = U('r'), us = U('s'), loc = gl.getAttribLocation(prg, 'p');
+  const U = n => gl.getUniformLocation(prg, n), uv = U('v'), uc = U('c'), ur = U('r'), us = U('s'), uw = U('w'), uA = U('A'), uB = U('B'), loc = gl.getAttribLocation(prg, 'p');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   document.documentElement.classList.add('gl');
 
+  const tint = () => { gl.uniform3fv(uA, pal.acc); gl.uniform3fv(uB, pal.acc2); }; tint();
   let N = 0, pos, home, vel, st, delay, W = 0, H = 0, dpr = 1, cx = 0, cy = 0, sw = 0, sh = 0, R = 3, t0 = 0, last = 0, raf = 0, live = true, fresh = false, moving = true, lastW = 0;
   const m = { x: 0, y: 0, in: false }, rot = [0, 0];
 
@@ -100,7 +121,7 @@ function heroName() {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
     const a = hero.getBoundingClientRect(), b = slot.getBoundingClientRect();
     sw = b.width; sh = b.height; cx = b.left - a.left + sw / 2; cy = b.top - a.top + sh / 2;
-    gl.uniform2f(uv, W, H); gl.uniform2f(uc, cx, cy);
+    gl.uniform2f(uv, W, H); gl.uniform2f(uc, cx, cy); gl.uniform1f(uw, sw);
   }
   function build() {
     size(); lastW = W;
@@ -169,6 +190,7 @@ function heroName() {
     for (let k = 0; k < N; k++) if (st[k] === 2) { const b = k * 3, a = Math.random() * 6.283, f = 12 + Math.random() * 40; vel[b] += Math.cos(a) * f; vel[b + 1] += Math.sin(a) * f; vel[b + 2] += (Math.random() - .35) * 95; }
     moving = true; sfx.stone();
   });
+  onTheme(() => { tint(); if (reduce && N) frame(performance.now()); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (hero.clientWidth !== lastW) build(); else size(); start(); if (reduce) { cancelAnimationFrame(raf); raf = 0; frame(performance.now()); } }, 150); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
   new IntersectionObserver(es => { live = es[0].isIntersecting; start(); }).observe(hero);
@@ -210,21 +232,23 @@ function globe() {
   const groups = data.skills.map(a => [...a]), words = [], max = box.clientWidth < 420 ? 26 : 42;
   while (words.length < max && groups.some(a => a.length)) for (const a of groups) if (a.length && words.length < max) words.push(a.shift());
   const n = words.length; if (!n) return box.remove();
-  const P = words.map((w, i) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return { w, x: Math.cos(a) * r, y, z: Math.sin(a) * r }; });
+  const icons = new Map($$('.keys li').map(l => [l.textContent.trim(), l.classList.contains('nk') ? null : new Path2D($('path', l).getAttribute('d'))]));
+  const P = words.map((w, i) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return { w, ic: icons.get(w.trim()), x: Math.cos(a) * r, y, z: Math.sin(a) * r }; });
   const E = []; P.forEach((p, i) => P.map((q, j) => [j, (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([j]) => { if (!E.some(([a, b]) => a === j && b === i)) E.push([i, j]); }));
   let S = 0, d = 1, yaw = .4, pitch = -.25, vy = .0035, vp = 0, live = false, raf = 0, drag = null;
   const size = () => { S = box.clientWidth; d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(S * d); };
   function draw() {
     const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), e = Math.sin(pitch), R = S * .36, f = S * 1.5;
     for (const p of P) { const x = p.x * a + p.z * b, z = p.z * a - p.x * b, y = p.y * c - z * e; p.q = p.y * e + z * c; p.k = f / (f - p.q * R); p.sx = S / 2 + x * R * p.k; p.sy = S / 2 + y * R * p.k; }
-    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S, S); g.lineWidth = 1; g.strokeStyle = '#fff';
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S, S); g.lineWidth = 1; g.strokeStyle = css3(pal.acc);
     for (const [i, j] of E) { const p = P[i], q = P[j]; g.globalAlpha = .05 + .17 * (p.q + q.q + 2) / 4; g.beginPath(); g.moveTo(p.sx, p.sy); g.lineTo(q.sx, q.sy); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = clamp(S / 36, 11, 15);
     for (const p of [...P].sort((u, v) => u.q - v.q)) {
       const s = p.k * (.8 + .28 * (p.q + 1) / 2); g.globalAlpha = .14 + .86 * ((p.q + 1) / 2) ** 1.7;
       g.setTransform(d * s, 0, 0, d * s, d * p.sx, d * p.sy); g.font = `500 ${fs}px "JetBrains Mono",monospace`;
-      if (p.q > .1) { const w = g.measureText(p.w).width; g.fillStyle = '#000'; g.fillRect(-w / 2 - 5, -fs * .8, w + 10, fs * 1.6); }
-      g.fillStyle = '#fff'; g.fillText(p.w, 0, 0);
+      if (p.q > .1) { const w = g.measureText(p.w).width; g.fillStyle = css3(pal.bg); g.fillRect(-w / 2 - 5, -fs * .8, w + 10, fs * 1.6); }
+      if (p.ic) { g.save(); g.translate(-fs * .75, -fs * 2.35); g.scale(fs / 16, fs / 16); g.fillStyle = css3(pal.acc); g.fill(p.ic); g.restore(); }
+      g.fillStyle = css3(blend(pal.acc2, pal.acc, clamp(p.q + .6, 0, 1))); g.fillText(p.w, 0, 0);
     }
   }
   function loop() {
@@ -235,7 +259,7 @@ function globe() {
   box.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', e => { if (!drag) return; vy = (e.clientX - drag.x) * .006; vp = (e.clientY - drag.y) * -.005; yaw += vy; pitch = clamp(pitch + vp, -1.2, 1.2); drag = { x: e.clientX, y: e.clientY }; if (reduce) draw(); });
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) box.addEventListener(t, () => { drag = null; });
-  size(); draw(); document.fonts?.ready.then(draw);
+  onTheme(draw); size(); draw(); document.fonts?.ready.then(draw);
   addEventListener('resize', () => { size(); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
   new IntersectionObserver(es => { live = es[0].isIntersecting; start(); }).observe(box);
@@ -243,17 +267,32 @@ function globe() {
 
 /* ---------- terminal replay ---------- */
 function terminal() {
-  const out = $('#term'), lines = data.terminal; if (!out || reduce) return;
-  const cls = t => /^\$|\d/.test(t) ? 'p' : 'd'; let li = 0, ci = 0, html = '';
-  out.style.minHeight = out.offsetHeight + 'px';
+  const out = $('#term'), all = data.scenes; if (!out || !all.length) return;
+  const tabs = $$('#tabs button'), head = $('#termTitle'), cls = t => /^\$|\d/.test(t) ? 'p' : 'd';
+  const full = s => s.lines.map(t => `<span class="${cls(t)}">${esc(t)}</span>`).join('\n');
+  let cur = 0, li = 0, ci = 0, html = '', id = 0, seen = false, run = false;
+  // keep the box as tall as the longest scene, so the page never jumps
+  const fit = () => { const keep = out.innerHTML; out.style.minHeight = ''; let h = 0; for (const s of all) { out.innerHTML = full(s); h = Math.max(h, out.offsetHeight); } out.innerHTML = keep; out.style.minHeight = h + 'px'; };
+  const later = (f, ms) => { clearTimeout(id); id = setTimeout(f, ms); };
   function type() {
-    if (li >= lines.length) return setTimeout(() => { li = ci = 0; html = ''; type(); }, 6000);
+    if (!seen || document.hidden) { run = false; return; }
+    run = true; const lines = all[cur].lines;
+    if (li >= lines.length) return later(() => { if (seen) open((cur + 1) % all.length); else run = false; }, 4500);
     const t = lines[li]; ci++;
     out.innerHTML = html + `<span class="${cls(t)}">${esc(t.slice(0, ci))}</span>▌`;
-    if (ci >= t.length) { html += `<span class="${cls(t)}">${esc(t)}</span>\n`; li++; ci = 0; return setTimeout(type, t[0] === '$' ? 500 : 220); }
-    setTimeout(type, t[0] === '$' ? 38 : 12);
+    if (ci >= t.length) { html += `<span class="${cls(t)}">${esc(t)}</span>\n`; li++; ci = 0; return later(type, t[0] === '$' ? 500 : 220); }
+    later(type, t[0] === '$' ? 34 : 12);
   }
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); type(); } }).observe(out);
+  function open(i) {
+    cur = i; li = ci = 0; html = ''; head.textContent = all[i].title || ''; tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    if (reduce) out.innerHTML = full(all[i]); else type();
+  }
+  tabs.forEach((b, i) => { b.onclick = () => { sfx.wood(); clearTimeout(id); open(i); }; });
+  fit(); document.fonts?.ready.then(fit); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit(); } });
+  if (reduce) return;
+  const go = () => { if (seen && !run && !document.hidden) type(); };
+  new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; go(); }).observe(out);
+  document.addEventListener('visibilitychange', go);
 }
 
 /* ---------- projects: draggable 3D carousel ---------- */
@@ -292,21 +331,21 @@ function carousel() {
 function warp() {
   const cv = document.createElement('canvas'); cv.id = 'stars'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
   const g = cv.getContext('2d'); let W, H, d, S = [], v = 0, y0 = scrollY, raf = 0, last = 0;
-  const put = s => { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = .15 + Math.random() * .85; return s; };
+  const put = s => { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = .15 + Math.random() * .85; s.c = Math.random(); return s; };
   function size() {
     if (W === innerWidth && Math.abs(H - innerHeight) < 120) return;       // ignore a phone's address bar sliding away
     W = innerWidth; H = innerHeight; d = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d;
     S = Array.from({ length: clamp(Math.round(W * H / 7000), 50, 190) }, () => put({})); draw(0);
   }
   function draw(mv) {
-    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.strokeStyle = '#fff'; g.lineCap = 'round';
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); const C = [css3(pal.fg), css3(pal.acc), css3(pal.acc2)]; g.lineCap = 'round';
     const k = Math.min(W, H) * .5, streak = clamp(mv * 9, -.45, .45);
     for (const s of S) {
       s.z -= mv; if (s.z < .1) { put(s); s.z = 1; } else if (s.z > 1.02) { put(s); s.z = .12; }
       const x = s.x * k / s.z + W / 2, y = s.y * k / s.z + H / 2;
       if (x < -60 || x > W + 60 || y < -60 || y > H + 60) { if (mv) { put(s); s.z = .4 + Math.random() * .6; } continue; }
       const z = Math.max(.1, s.z + streak), n = 1 - s.z;
-      g.globalAlpha = .12 + n * .5; g.lineWidth = .7 + n * 1.2;
+      g.strokeStyle = C[s.c < .6 ? 0 : s.c < .82 ? 1 : 2]; g.globalAlpha = .12 + n * .5; g.lineWidth = .7 + n * 1.2;
       g.beginPath(); g.moveTo(x, y); g.lineTo(s.x * k / z + W / 2 + .01, s.y * k / z + H / 2); g.stroke();
     }
   }
@@ -315,7 +354,7 @@ function warp() {
     v *= Math.pow(.9, dt); if (Math.abs(v) < .00004) v = 0;
     draw(v * dt); raf = v && !document.hidden ? requestAnimationFrame(loop) : 0;        // rests when you stop scrolling
   }
-  addEventListener('resize', size); size();
+  onTheme(() => draw(0)); addEventListener('resize', size); size();
   if (!reduce) addEventListener('scroll', () => { const y = scrollY; v = clamp(v + (y - y0) * .000022, -.028, .028); y0 = y; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { passive: true });
 }
 
@@ -338,7 +377,7 @@ function blackHole() {
   }
   paint();
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const FS = `precision highp float;uniform vec2 v,c,e;uniform float s,t,w;
+  const FS = `precision highp float;uniform vec2 v,c,e;uniform float s,t,w;uniform vec3 a,b;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float disc(vec3 q,vec3 d){float r=length(q.xz);if(r<2.5||r>7.)return 0.;
@@ -356,7 +395,9 @@ if(p.y*N.y<0.&&K<2.){K+=1.;float D=disc(mix(p,N,p.y/(p.y-N.y)),normalize(d))*(K<
 float B=(sqrt(H)-2.64)*17.;C+=A*.55*exp(-B*B);
 if(!in_){vec3 n=normalize(d);vec2 G=vec2(atan(n.x,n.z)*30.,asin(clamp(n.y,-1.,1.))*30.),I=floor(G);float a=h(I);
 if(a>.9){vec2 O=fract(G)-.5-(vec2(h(I+3.),h(I+7.))-.5)*.7;C+=A*smoothstep(.11,0.,length(O))*(a-.9)*7.;}}
-C=1.-exp(-C*1.35);vec2 E=gl_FragCoord.xy/v;C*=smoothstep(0.,.12,E.y)*smoothstep(1.,.88,E.y);gl_FragColor=vec4(vec3(C),C);}`;
+C=1.-exp(-C*1.35);vec2 E=gl_FragCoord.xy/v;C*=smoothstep(0.,.12,E.y)*smoothstep(1.,.88,E.y);vec3 T=mix(b*C,mix(a,vec3(1),smoothstep(.62,1.,C)*.85)*C,smoothstep(.08,.5,C));gl_FragColor=vec4(T,C);}`;
+  const tint = () => { gl.uniform3fv(U.a, pal.acc); gl.uniform3fv(U.b, pal.acc2); };
+  onTheme(() => { if (gl && !dead) { tint(); if (reduce) draw(); } });
   function init() {
     gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: 'low-power' });
     if (!gl) return false;
@@ -365,8 +406,8 @@ C=1.-exp(-C*1.35);vec2 E=gl_FragCoord.xy/v;C*=smoothstep(0.,.12,E.y)*smoothstep(
     gl.linkProgram(prg); if (!gl.getProgramParameter(prg, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prg)); return false; }
     gl.useProgram(prg); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prg, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    U = Object.fromEntries(['v', 'c', 'e', 's', 't', 'w'].map(k => [k, gl.getUniformLocation(prg, k)]));
-    size(); return true;
+    U = Object.fromEntries(['v', 'c', 'e', 's', 't', 'w', 'a', 'b'].map(k => [k, gl.getUniformLocation(prg, k)]));
+    tint(); size(); return true;
   }
   function size() {
     if (!gl) return;
@@ -433,7 +474,7 @@ function ship() {
     g.setTransform(d, 0, 0, d, S * d / 2, S * d / 2); g.clearRect(-S / 2, -S / 2, S, S); g.lineWidth = .8; g.lineJoin = 'round';
     for (const [, P, l] of out.sort((s, t) => s[0] - t[0])) {
       g.beginPath(); P.forEach(([x, y, z], i) => { const k = R * 4 / (4 - z); g[i ? 'lineTo' : 'moveTo'](x * k, y * k); }); g.closePath();
-      const t = Math.round(20 + l * 225); g.fillStyle = `rgb(${t},${t},${t})`; g.fill(); g.strokeStyle = '#ffffff40'; g.stroke();
+      g.fillStyle = css3(blend(blend(pal.bg, pal.acc2, .1), blend(pal.acc, pal.fg, .3), l)); g.fill(); g.strokeStyle = css3(blend(pal.bg, pal.acc, .45)); g.stroke();
     }
   }
   function loop(now) {
@@ -445,7 +486,7 @@ function ship() {
   box.addEventListener('click', () => { v = .117; sfx.level(); });                              // 67, 68 RPM
   const sec = $('#contact');
   sec.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { m[0] = e.clientX / innerWidth * 2 - 1; m[1] = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-  size(); draw(); addEventListener('resize', () => { size(); draw(); });
+  onTheme(draw); size(); draw(); addEventListener('resize', () => { size(); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
   new IntersectionObserver(es => { live = es.at(-1).isIntersecting; start(); }).observe(box);
 }
@@ -456,9 +497,10 @@ detailHTML = R.projectDetail;
 // Inside the editor's preview frame, draw the unpublished draft instead.
 let draft = null;
 try { if (parent !== window && location.search === '?preview') draft = parent.portfolioDraft?.(); } catch {}
-if (draft) { document.getElementById('app').innerHTML = R.renderBody(draft); data = R.clientData(draft); }
+if (draft) { document.documentElement.dataset.theme = (await import('./themes.js')).themeOf(draft); document.getElementById('app').innerHTML = R.renderBody(draft, (await import('./logos.js')).logo); data = R.clientData(draft); }
 else data = JSON.parse($('#data').textContent);
-for (const f of [warp, chrome, heroName, typedRoles, journey, globe, terminal, carousel, blackHole, millerClock, ship]) try { f(); } catch (e) { console.error(e); }
+readTheme();
+for (const f of [warp, themeMenu, chrome, heroName, typedRoles, journey, globe, terminal, carousel, blackHole, millerClock, ship]) try { f(); } catch (e) { console.error(e); }
 if (draft) {
   let y = 0; try { y = +sessionStorage.getItem('previewY') || 0; } catch {}
   document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y);

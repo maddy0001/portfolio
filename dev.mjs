@@ -29,4 +29,3 @@ createServer(async (q, s) => {
     await stat(f); s.writeHead(200, { ...common, 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); s.end(await readFile(f));
   } catch { s.writeHead(404, { 'content-type': 'text/plain' }); s.end('Not found'); }
 }).listen(port, '127.0.0.1', () => console.log(`Site    http://localhost:${port}\nEditor  http://localhost:${port}/admin`));
-

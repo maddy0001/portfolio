@@ -1,4 +1,6 @@
 // The editor. Every form below is described by SCHEMA, so a new field is one line.
+import { THEMES, DEFAULT_THEME } from './themes.js';
+import { logo } from './logos.js';
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -6,6 +8,7 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.flat().filter(k => k != null && k !== false)); return n;
 };
 const svg = d => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
+const filled = d => { const t = document.createElement('template'); t.innerHTML = `<svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
 const I = { up: 'M9 14V4M5 8l4-4 4 4', down: 'M9 4v10M5 10l4 4 4-4', copy: 'M6 6h8v8H6zM12 6V3H3v9h3', del: 'M3 5h12M7 5V3h4v2M5 5l.7 10h6.6L13 5', x: 'M4.5 4.5l9 9M13.5 4.5l-9 9', eye: 'M2 9s2.5-4.5 7-4.5S16 9 16 9s-2.5 4.5-7 4.5S2 9 2 9zM9 7.2a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6', off: 'M2 9s2.5-4.5 7-4.5S16 9 16 9s-2.5 4.5-7 4.5S2 9 2 9zM3 15L15 3' };
 const clone = o => structuredClone(o);
 
@@ -17,7 +20,7 @@ const LINK = T('link', 'Link', { help: 'Optional. A web address, such as a certi
 const LIST = (k, one, title, sub, fields, blank) => ({ k, type: 'list', one, title, sub, fields, blank });
 const SCHEMA = [
   { id: 'profile', name: 'Profile', sec: 'home', help: 'Your name, the line that types itself, and the numbers under it.', parts: [
-    { at: 'profile', fields: [T('name', 'Full name'), T('nameWide', 'Name in 3D, on computers', { type: 'area', help: 'Press Enter to split a long name over two lines.' }), T('nameNarrow', 'Name in 3D, on phones', { type: 'area', help: 'Press Enter to split a long name over two lines.' }), T('logo', 'Name in the top bar'), T('tag', 'Line above the name'), LINES('roles', 'Lines that type themselves'), { k: 'facts', label: 'Numbers under the name', type: 'pairs' }, TAGS('tools', 'Floating tool labels'), T('resume', 'Résumé (PDF)', { type: 'file', accept: '.pdf', help: 'Visitors download this from the top bar. Your phone number is public if it is in the PDF.' }), T('footer', 'Footer text')] },
+    { at: 'profile', fields: [T('name', 'Full name'), T('nameWide', 'Name in 3D, on computers', { type: 'area', help: 'Press Enter to split a long name over two lines.' }), T('nameNarrow', 'Name in 3D, on phones', { type: 'area', help: 'Press Enter to split a long name over two lines.' }), T('logo', 'Name in the top bar'), T('tag', 'Line above the name'), LINES('roles', 'Lines that type themselves'), { k: 'facts', label: 'Numbers under the name', type: 'pairs' }, TAGS('tools', 'Floating tool labels'), T('resumeLink', 'Résumé link (Google Drive)', { ph: 'https://drive.google.com/file/d/…/view', help: 'If this is filled in, the Résumé button opens it instead of the PDF below. In Drive, share it with "Anyone with the link". To update it, use Manage versions in Drive: the link stays the same.' }), T('resume', 'Résumé (PDF)', { type: 'file', accept: '.pdf', help: 'Used when there is no link above. Your phone number is public if it is in the PDF.' }), T('footer', 'Footer text')] },
     { at: 'contact', title: 'Contact section', fields: [T('heading', 'Heading', { type: 'area', help: OUT }), A('text', 'Text', BOLD), T('ship', 'Show the spinning spacecraft', { type: 'check' })] },
     { list: LIST('links', 'link', 'label', 'url', [T('label', 'Name'), T('url', 'Address', { help: 'https://… or mailto:you@example.com' })], { label: '', url: '' }), title: 'Contact links' },
   ] },
@@ -34,21 +37,25 @@ const SCHEMA = [
     { at: 'projectsIntro', title: 'Section text', fields: [T('heading', 'Heading', { type: 'area', help: OUT }), A('text', 'Text', BOLD)] },
   ] },
   { id: 'skills', name: 'Skills', sec: 'stack', help: 'These fill both the list and the spinning globe.', parts: [
-    { list: LIST('skills', 'skill group', 'group', g => (g.items || []).join(', '), [T('group', 'Group name'), TAGS('items', 'Skills')], { group: '', items: [] }), title: 'Skill groups' },
+    { list: LIST('skills', 'keyword group', 'group', g => (g.items || []).join(', '), [T('group', 'Group name'), T('items', 'Keywords', { type: 'keys', help: 'Type a keyword and press Enter. Known tools get their logo by themselves. Paste a list with commas to add many.' })], { group: '', items: [] }), title: 'Keyword groups' },
     { list: LIST('capabilities', 'box', 'title', 'text', [T('title', 'Title'), A('text', 'Text', BOLD)], { title: '', text: '' }), title: 'What I work on' },
-    { at: 'stack', title: 'Heading and terminal', fields: [T('heading', 'Heading', { type: 'area', help: OUT }), T('terminalTitle', 'Terminal title'), LINES('terminal', 'Terminal lines', 'One per line. Start a command with $. Leave empty to remove the terminal.')] },
+    { at: 'stack', list: LIST('sessions', 'terminal demo', 'name', 'title', [T('name', 'Tab name'), T('title', 'Text in the terminal bar', { ph: 'madhu@lab: ~/project' }), LINES('lines', 'Lines', 'One per line. Start a command with $.')], { name: '', title: '', lines: [] }), title: 'Terminal demos' },
+    { at: 'stack', title: 'Section text', fields: [T('heading', 'Heading', { type: 'area', help: OUT })] },
   ] },
   { id: 'wins', name: 'Awards & certificates', sec: 'wins', help: '', parts: [
     { list: LIST('awards', 'award', 'name', 'rank', [T('rank', 'Result', { half: 1, ph: 'Winner' }), T('when', 'Year', { half: 1 }), T('name', 'What it was for'), LINK], { rank: '', name: '', when: '', link: '' }), title: 'Awards' },
-    { list: LIST('certificates', 'certificate', 'name', 'issuer', [T('name', 'Certificate'), T('issuer', 'Given by'), LINK], { name: '', issuer: '', link: '' }), title: 'Certificates' },
+    { list: LIST('certificates', 'certificate', 'name', 'issuer', [T('name', 'Certificate'), T('issuer', 'Given by'), T('link', 'Link to the certificate', { ph: 'https://drive.google.com/file/d/…/view', help: 'Makes the name on the site open the certificate. For Google Drive: Share, then "Anyone with the link", then Copy link.' })], { name: '', issuer: '', link: '' }), title: 'Certificates' },
     { at: 'wins', title: 'Section text', fields: [T('heading', 'Heading', { type: 'area', help: OUT }), T('awardsHeading', 'Awards heading'), T('certificatesHeading', 'Certificates heading')] },
   ] },
   { id: 'quotes', name: 'Quotes', sec: 'quotes', help: 'Shown one at a time under the black hole.', parts: [
     { list: LIST('quotes', 'quote', 'text', 'by', [A('text', 'Quote', BOLD), T('by', 'Film, book or person')], { text: '', by: '' }) },
     { at: 'quotesIntro', title: 'Section text', fields: [T('heading', 'Heading', { type: 'area', help: OUT }), A('text', 'Text', BOLD), T('clock', 'Show the Miller\'s planet clock', { type: 'check' })] },
   ] },
-  { id: 'extra', name: 'Extra sections', sec: 'extra', help: 'For anything that has no place above: publications, volunteering, talks.', parts: [
-    { list: LIST('extra', 'section', 'title', s => `${(s.items || []).length} entries`, [T('title', 'Heading', { type: 'area', help: OUT }), A('text', 'Text', 'Optional.'), { k: 'items', label: 'Entries', type: 'sub', list: LIST('items', 'entry', 'title', 'subtitle', [T('title', 'Title'), T('subtitle', 'Details'), T('when', 'Date'), A('text', 'More text', 'Optional.'), LINK], { title: '', subtitle: '', when: '', text: '', link: '' }) }], { title: '', text: '', items: [] }) },
+  { id: 'extra', name: 'Custom sections', sec: 'extra', help: 'Make your own section, then add sub-headings inside it. Each one becomes a container or a row.', parts: [
+    { list: LIST('extra', 'section', 'title', s => `${(s.items || []).length} inside`, [T('title', 'Heading', { type: 'area', help: OUT }), A('text', 'Text', 'Optional.'), T('style', 'Show the sub-headings as', { type: 'select', options: [['', 'Rows'], ['cards', 'Containers']] }), { k: 'items', label: 'Sub-headings', type: 'sub', list: LIST('items', 'sub-heading', 'title', 'subtitle', [T('title', 'Title'), T('subtitle', 'Details'), T('when', 'Date'), A('text', 'More text', 'Optional.'), LINK, LINES('points', 'Points', 'One per line. Containers only.'), TAGS('tags', 'Tags, containers only'), T('image', 'Picture, containers only', { type: 'file', accept: 'image/png,image/jpeg,image/webp' })], { title: '', subtitle: '', when: '', text: '', link: '', points: [], tags: [], image: '' }) }], { title: '', text: '', style: 'cards', items: [] }) },
+  ] },
+  { id: 'theme', name: 'Colours', sec: 'home', help: 'Every colour on the site, the 3D parts included, follows the theme.', parts: [
+    { at: 'site', fields: [T('theme', 'Theme new visitors see', { type: 'select', options: Object.entries(THEMES).map(([k, t]) => [k, t.name]) }), T('themePicker', 'Let visitors switch theme', { type: 'check' })] },
   ] },
   { id: 'page', name: 'Page & menu', sec: 'home', help: 'The order of the sections, their names in the menu, and how the site looks in Google and shared links.', parts: [
     { list: { ...LIST('layout', 'section', 'nav', '', [T('nav', 'Name in the menu')], null), show: 1 }, title: 'Sections' },
@@ -85,10 +92,12 @@ function field(f, obj) {
   const wrap = (...k) => el('div', { className: 'f' }, el('label', { htmlFor: id }, f.label), ...k, help);
   const base = { id, ...(help && { 'aria-describedby': id + 'h' }) };
   if (f.type === 'check') return el('label', { className: 'chk' }, el('input', { type: 'checkbox', checked: !!obj[f.k], onchange: e => set(e.target.checked) }), f.label);
+  if (f.type === 'select') return wrap(el('select', { ...base, onchange: e => set(e.target.value) }, f.options.map(([v, t]) => el('option', { value: v, selected: v === (obj[f.k] ?? '') }, t))));
   if (f.type === 'area') return wrap(el('textarea', { ...base, rows: 2, value: obj[f.k] ?? '', oninput: e => set(e.target.value) }));
   if (f.type === 'lines') return wrap(el('textarea', { ...base, rows: 4, value: (obj[f.k] || []).join('\n'), oninput: e => set(e.target.value.split('\n').map(s => s.trim()).filter(Boolean)) }));
   if (f.type === 'tags') return wrap(el('textarea', { ...base, rows: 1, value: (obj[f.k] || []).join(', '), oninput: e => set(e.target.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean)) }));
   if (f.type === 'pairs') return pairs(f, obj);
+  if (f.type === 'keys') return keys(f, obj);
   if (f.type === 'file') return fileField(f, obj, help);
   if (f.type === 'sub') return el('div', { className: 'f' }, listEditor(f.list, obj, f.label));
   return wrap(el('input', { ...base, type: 'text', value: obj[f.k] ?? '', placeholder: f.ph || '', oninput: e => set(e.target.value) }));
@@ -97,6 +106,19 @@ function fields(fs, obj) {
   const out = []; let row = null;
   for (const f of fs) { if (f.half) { if (!row) out.push(row = el('div', { className: 'two' })); row.append(field(f, obj)); } else { row = null; out.push(field(f, obj)); } }
   return out;
+}
+// Keywords: one chip each. Click a chip to rename it, the cross removes it, the arrows on a focused chip move it.
+function keys(f, obj) {
+  const a = obj[f.k] ||= [], id = 'f' + ++uid, box = el('div', { className: 'f' }), chips = el('ul', { className: 'keys' });
+  const inp = el('input', { id, type: 'text', placeholder: 'Add a keyword', onkeydown: e => { if (e.key === 'Enter' || (e.key === ',' && inp.value.trim())) { e.preventDefault(); add(); } }, onblur: () => add(), onpaste: () => setTimeout(() => { if (/[,\n]/.test(inp.value)) add(); }) });
+  const has = (v, not) => a.some((s, i) => i !== not && s.toLowerCase() === v.toLowerCase());
+  function add() { const n = inp.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); inp.value = ''; let did = 0; for (const v of n) if (!has(v)) { a.push(v); did++; } if (did) { draw(); changed(); } }
+  function edit(i, li) { const e = el('input', { type: 'text', value: a[i], 'aria-label': 'Rename keyword' }); let done = false; const save = ok => { if (done) return; done = true; const v = e.value.replace(/,/g, ' ').trim(); if (ok && v && v !== a[i] && !has(v, i)) { a[i] = v; changed(); } draw(); }; e.addEventListener('blur', () => save(true)); e.addEventListener('keydown', k => { if (k.key === 'Enter') { k.preventDefault(); save(true); } if (k.key === 'Escape') save(false); }); li.replaceChildren(e); e.focus(); e.select(); }
+  function draw(focus) {
+    chips.replaceChildren(...a.map((s, i) => { const d = logo(s), li = el('li', {}); li.append(...[d && filled(d), el('button', { className: 'k', title: 'Rename', onclick: () => edit(i, li), onkeydown: e => { const n = i + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0); if (n === i || n < 0 || n >= a.length) return; e.preventDefault(); a.splice(n, 0, a.splice(i, 1)[0]); draw(n); changed(); } }, s), el('button', { className: 'kx', title: 'Remove', 'aria-label': `Remove ${s}`, onclick: () => { a.splice(i, 1); draw(); changed(); toast(`${s} removed.`, { act: 'Undo', run: () => { a.splice(Math.min(i, a.length), 0, s); draw(); changed(); } }); } }, svg(I.x))].filter(Boolean)); return li; }));
+    if (focus != null) chips.children[focus]?.querySelector('.k')?.focus();
+  }
+  draw(); box.append(el('label', { htmlFor: id }, f.label), chips, inp, el('small', {}, f.help)); return box;
 }
 function pairs(f, obj) {
   const box = el('div', { className: 'f' }), a = obj[f.k] ||= [];
@@ -165,7 +187,7 @@ function listEditor(L, parent, title) {
 function render() {
   const t = SCHEMA.find(s => s.id === tab), form = $('#form'), y = form.scrollTop;
   $('#tabs').replaceChildren(...SCHEMA.map(s => el('button', { 'aria-current': String(s.id === tab), onclick: () => { tab = s.id; openCard = null; form.scrollTop = 0; render(); showSection(s.sec); } }, s.name)));
-  form.replaceChildren(el('h2', {}, t.name), el('p', {}, t.help), ...t.parts.map(p => p.list ? listEditor(p.list, draft, p.title) : el('section', { className: 'grp' }, p.title ? el('h3', {}, p.title) : '', fields(p.fields, draft[p.at]))));
+  form.replaceChildren(el('h2', {}, t.name), el('p', {}, t.help), ...t.parts.map(p => p.list ? listEditor(p.list, p.at ? draft[p.at] : draft, p.title) : el('section', { className: 'grp' }, p.title ? el('h3', {}, p.title) : '', fields(p.fields, draft[p.at]))));
   form.scrollTop = y;
 }
 async function api(method, path, body) {
@@ -182,15 +204,21 @@ function login(msg = '') {
 }
 const setup = m => gate(el('h1', {}, 'One step left'), el('p', {}, 'The editor needs these settings in Vercel, under Settings, then Environment Variables:'), el('ul', {}, m.map(x => el('li', {}, x))), el('p', {}, 'Add them, then redeploy. The README explains each one.'));
 
+// Content saved by an older version gets the newer settings.
+function fill(c) {
+  c.quotesIntro ||= { heading: 'Lines I *keep*', text: '' };
+  if (!Array.isArray(c.stack.sessions)) c.stack.sessions = (c.stack.terminal || []).length ? [{ name: 'demo', title: c.stack.terminalTitle || '', lines: c.stack.terminal, hidden: false }] : [];
+  c.site.theme ||= DEFAULT_THEME; c.site.themePicker ??= true; return c;
+}
 async function open() {
   let r;
   try { r = await api('GET', 'content'); } catch (e) { if (e.status === 401) return login(); if (e.missing) return setup(e.missing); return gate(el('h1', {}, 'The editor can\'t open'), el('p', {}, e.message), el('p', {}, el('button', { className: 'b', onclick: () => location.reload() }, 'Try again'))); }
-  saved = r.content; saved.quotesIntro ||= { heading: 'Lines I *keep*', text: '' }; sha = r.sha; local = r.local;
+  saved = fill(r.content); sha = r.sha; local = r.local;
   if (!draft) {
     draft = clone(saved); const d = read();
     if (d?.draft && JSON.stringify(d.draft) !== JSON.stringify(saved)) {
-      if (d.sha === sha) { draft = clean(d.draft); draft.quotesIntro ||= clone(saved.quotesIntro); toast('Your unpublished changes are back.'); }
-      else toast('Unpublished changes were found, but the site has changed since.', { act: 'Use them', run: () => { draft = clean(d.draft); draft.quotesIntro ||= clone(saved.quotesIntro); render(); changed(); } });
+      if (d.sha === sha) { draft = fill(clean(d.draft)); toast('Your unpublished changes are back.'); }
+      else toast('Unpublished changes were found, but the site has changed since.', { act: 'Use them', run: () => { draft = fill(clean(d.draft)); render(); changed(); } });
     }
   }
   $('#gate').hidden = true; $('#editor').hidden = false;

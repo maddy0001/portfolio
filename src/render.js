@@ -1,6 +1,8 @@
 // Turns content.json into the page's HTML. The build uses it to pre-render the
 // site, and the editor's live preview uses the same code in the browser.
 
+import { THEMES, themeOf, hasPicker } from './themes.js';
+
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Only web, mail, phone and same-site links. Anything else (javascript: and so on) is dropped.
 export const url = u => { u = String(u ?? '').trim(); return /^(https?:\/\/|mailto:|tel:|blob:|#|\/(?!\/))/i.test(u) ? esc(u) : ''; };
@@ -16,13 +18,18 @@ const icon = d => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path 
 const UR = icon('M5 11l6-6M6 5h5v5'), DOWN = icon('M8 2v11M3.5 8.5L8 13l4.5-4.5');
 const h2 = s => `<h2 class="big rv">${outline(s)}</h2>`;
 
+const NODE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11l9.4-5M7.3 13l9.4 5"/></svg>';
+let logo = () => '';                              // set by renderBody; the logo file stays out of the visitor's download
+const mark = n => { const d = logo(n); return d ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>` : ''; };
+// The terminal's scenes. Content from before scenes existed has one terminal.
+export const scenes = c => { const a = shown(c.stack?.sessions).filter(s => list(s.lines).length); return Array.isArray(c.stack?.sessions) ? a : list(c.stack?.terminal).length ? [{ name: 'demo', title: c.stack.terminalTitle, lines: c.stack.terminal }] : []; };
 const TOOL_POS = [[5, 16], [30, 10], [64, 12], [89, 17], [3, 54], [90, 42], [2, 83], [20, 89], [78, 87], [92, 74], [46, 90], [12, 34]];
 
 function hero(c) {
   const p = c.profile;
   return `<section class="hero" id="home" data-sec>
   <canvas id="nameCanvas" aria-hidden="true"></canvas>
-  <div class="sky" aria-hidden="true">${list(p.tools).slice(0, TOOL_POS.length).map((n, k) => `<span class="tool ${k % 3 ? 'hm' : ''}" style="left:min(${TOOL_POS[k][0]}%,100% - 100px);top:${TOOL_POS[k][1]}%;--p:${8 + k % 4 * 2}s;--d:${-k * .9}s;--r:${(k % 5 - 2) * 4}deg;--o:${k % 3 ? .6 : 1}">${esc(n)}</span>`).join('')}</div>
+  <div class="sky" aria-hidden="true">${list(p.tools).slice(0, TOOL_POS.length).map((n, k) => `<span class="tool ${k % 3 ? 'hm' : ''}" style="left:min(${TOOL_POS[k][0]}%,100% - 100px);top:${TOOL_POS[k][1]}%;--p:${8 + k % 4 * 2}s;--d:${-k * .9}s;--r:${(k % 5 - 2) * 4}deg;--o:${k % 3 ? .6 : 1}">${mark(n)}${esc(n)}</span>`).join('')}</div>
   <div class="hero-inner">
     ${p.tag ? `<p class="tag"><b></b>${esc(p.tag)}</p>` : ''}
     <div id="nameSlot"><h1>${esc(p.name)}</h1></div>
@@ -47,13 +54,14 @@ function journey(c) {
 }
 
 function stack(c) {
-  const caps = shown(c.capabilities), sk = shown(c.skills), term = list(c.stack.terminal);
+  const caps = shown(c.capabilities), sk = shown(c.skills).filter(g => list(g.items).length), sc = scenes(c), term = sc.length ? list(sc[0].lines) : [];
   return `<section class="cap" id="stack" data-sec><div class="wrap">
   ${h2(c.stack.heading)}
   ${caps.length ? `<div class="cap-grid">${caps.map(x => `<div class="lit"><h3>${esc(x.title)}</h3><p>${rich(x.text)}</p></div>`).join('')}</div>` : ''}
-  ${sk.length ? `<div class="sk"><dl class="sk-list">${sk.map(g => `<div><dt>${esc(g.group)}</dt><dd>${list(g.items).map(esc).join(', ')}</dd></div>`).join('')}</dl>
+  ${sk.length ? `<div class="sk"><div>${sk.map(g => `<div class="sk-g"><h3>${esc(g.group)}</h3><ul class="keys">${list(g.items).map(n => { const m = mark(n); return `<li${m ? '' : ' class="nk"'}>${m || NODE}<span>${esc(n)}</span></li>`; }).join('')}</ul></div>`).join('')}</div>
     <div class="globe" id="globe" aria-hidden="true"><canvas></canvas><span class="hint">drag to spin</span></div></div>` : ''}
-  ${term.length ? `<div class="term lit"><header aria-hidden="true"><i></i><i></i><i></i><span>${esc(c.stack.terminalTitle)}</span></header><pre id="term">${term.map(t => `<span class="${/^\$|\d/.test(t) ? 'p' : 'd'}">${esc(t)}</span>`).join('\n')}</pre></div>` : ''}
+  ${sc.length > 1 ? `<div class="tabs" id="tabs" role="group" aria-label="Terminal demos">${sc.map((s, i) => `<button data-i="${i}" aria-pressed="${!i}">${esc(s.name || s.title || `Demo ${i + 1}`)}</button>`).join('')}</div>` : ''}
+  ${term.length ? `<div class="term lit"><header aria-hidden="true"><i></i><i></i><i></i><span id="termTitle">${esc(sc[0].title)}</span></header><pre id="term">${term.map(t => `<span class="${/^\$|\d/.test(t) ? 'p' : 'd'}">${esc(t)}</span>`).join('\n')}</pre></div>` : ''}
 </div></section>`;
 }
 
@@ -109,9 +117,13 @@ function quotes(c) {
 </div></section>`;
 }
 
+function card(x) {
+  const u = url(x.link), img = url(x.image);
+  return `<article class="card lit">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : ''}${x.when ? `<span class="w">${esc(x.when)}</span>` : ''}<h3>${esc(x.title)}</h3>${x.subtitle ? `<span class="s">${esc(x.subtitle)}</span>` : ''}${x.text ? `<p>${rich(x.text)}</p>` : ''}${list(x.points).length ? `<ul class="pts">${list(x.points).map(b => `<li>${rich(b)}</li>`).join('')}</ul>` : ''}${chips(x.tags)}${u ? `<a class="go" href="${u}"${ext(u)}>Open ${UR}</a>` : ''}</article>`;
+}
 function extra(c) {
   return shown(c.extra).map((s, i) => `<section class="extra" id="extra${i || ''}" data-sec="extra"><div class="wrap">${h2(s.title)}${s.text ? `<p class="about">${rich(s.text)}</p>` : ''}
-  <div class="rows">${list(s.items).map(x => { const u = url(x.link); return `<div class="row"><span class="rk">${u ? `<a href="${u}"${ext(u)}>${esc(x.title)} ${UR}</a>` : esc(x.title)}</span><span class="rn">${esc(x.subtitle)}${x.text ? `<small>${rich(x.text)}</small>` : ''}</span><span class="ry">${esc(x.when)}</span></div>`; }).join('')}</div></div></section>`).join('');
+  ${s.style === 'cards' ? `<div class="cards">${list(s.items).map(card).join('')}</div></div></section>` : `<div class="rows">${list(s.items).map(x => { const u = url(x.link); return `<div class="row"><span class="rk">${u ? `<a href="${u}"${ext(u)}>${esc(x.title)} ${UR}</a>` : esc(x.title)}</span><span class="rn">${esc(x.subtitle)}${x.text ? `<small>${rich(x.text)}</small>` : ''}</span><span class="ry">${esc(x.when)}</span></div>`; }).join('')}</div></div></section>`}`).join('');
 }
 
 function contact(c, year) {
@@ -122,16 +134,18 @@ function contact(c, year) {
 
 const SECTIONS = { journey, stack, projects, wins, quotes, extra, contact };
 
-export function renderBody(c, year = new Date().getFullYear()) {
+export function renderBody(c, find = () => '', year = new Date().getFullYear()) {
+  logo = find;
   const on = list(c.layout).filter(s => s.show && SECTIONS[s.id]).map(s => ({ ...s, html: SECTIONS[s.id](c, year) })).filter(s => s.html);
-  const cv = url(c.profile.resume);
+  const cv = url(c.profile.resumeLink) || url(c.profile.resume), get = ext(cv) || ' download', th = themeOf(c);
   return `<a class="skip" href="#main">Skip to content</a><div class="prog" id="prog"></div>
 <header class="bar">
   <a href="#home" class="logo">${esc(c.profile.logo)}<i>_</i></a>
-  <nav class="nav" id="nav" aria-label="Primary"><a href="#home" data-s="home">Home</a>${on.map(s => `<a href="#${s.id}" data-s="${s.id}">${esc(s.nav)}</a>`).join('')}${cv ? `<a class="nav-cv" href="${cv}" download>Résumé ${DOWN}</a>` : ''}</nav>
+  <nav class="nav" id="nav" aria-label="Primary"><a href="#home" data-s="home">Home</a>${on.map(s => `<a href="#${s.id}" data-s="${s.id}">${esc(s.nav)}</a>`).join('')}${cv ? `<a class="nav-cv" href="${cv}"${get}>Résumé ${ext(cv) ? UR : DOWN}</a>` : ''}</nav>
   <div class="end">
+    ${hasPicker(c) ? `<div class="thm" id="thm"><button aria-expanded="false" aria-controls="thmList" aria-label="Colour theme"><span class="dotc"></span></button><ul id="thmList">${Object.entries(THEMES).map(([id, t]) => `<li><button data-t="${id}" aria-pressed="${id === th}"><span class="dotc" style="--a:${t.acc};--b:${t.acc2}"></span>${t.name}</button></li>`).join('')}</ul></div>` : ''}
     <button class="snd" id="snd" aria-pressed="false" aria-label="Sound effects"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11.5 5.5v5M14 4v8"/><path class="x" d="M11 6l4 4M15 6l-4 4"/></svg></button>
-    ${cv ? `<a class="cv" href="${cv}" download>Résumé ${DOWN}</a>` : ''}
+    ${cv ? `<a class="cv" href="${cv}"${get}>Résumé ${ext(cv) ? UR : DOWN}</a>` : ''}
     <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
@@ -141,5 +155,5 @@ export function renderBody(c, year = new Date().getFullYear()) {
 // The small part of the content that the page's script needs.
 export const clientData = c => ({
   name: c.profile.name, wide: c.profile.nameWide, narrow: c.profile.nameNarrow, roles: list(c.profile.roles),
-  terminal: list(c.stack.terminal), skills: shown(c.skills).map(g => list(g.items)), projects: shown(c.projects),
+  scenes: scenes(c).map(s => ({ title: s.title, lines: list(s.lines) })), skills: shown(c.skills).map(g => list(g.items)), projects: shown(c.projects),
 });

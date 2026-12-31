@@ -1,6 +1,6 @@
 # Madhusuthanan Gunasekaran, portfolio
 
-A fast, black-and-white 3D portfolio with a built-in editor. No framework, no plugins, nothing to install except Node.
+A fast, colourful 3D portfolio with a built-in editor. No framework, no plugins, nothing to install except Node.
 
 - `/` is the site.
 - `/admin` is the editor. Add, edit, hide, reorder, copy or delete anything, then press **Publish**.
@@ -13,12 +13,14 @@ A fast, black-and-white 3D portfolio with a built-in editor. No framework, no pl
 |---|---|---|
 | Home | Your name in 3D balls. Move the mouse to push them, click to burst them. | Profile |
 | Journey | Experience that opens and closes, then education | Experience, Education |
-| Stack | A skills globe you can spin, and a typing terminal | Skills |
+| Stack | Keywords with their logos, a globe you can spin, and a terminal that types a demo for each project | Skills |
 | Projects | A 3D carousel: drag, swipe or use the arrow keys | Projects |
-| Wins | Awards and certificates | Awards & certificates |
+| Wins | Awards and certificates, which can open from Google Drive | Awards & certificates |
 | Quotes | A black hole that bends light, movie quotes, and the Miller's planet clock | Quotes |
-| More | Anything else: volunteering, talks, languages | Extra sections |
+| More | Your own sections, with sub-headings shown as containers or rows | Custom sections |
 | Contact | A spinning ring ship. Tap it to match the docking spin. | Profile |
+
+The round button in the top bar switches between six colour themes: Gargantua, Nebula, Miller, Aurora, Mars and Mono. The 3D name, globe, black hole, ship and stars all follow it.
 
 Behind it all is a star field that turns into a warp when you scroll. Animations run only while you can see them. Devices set to "reduce motion" get a still version, and browsers without WebGL get plain text in place of the 3D name.
 
@@ -83,6 +85,10 @@ Open `/admin` on a computer or phone, sign in, make changes and watch the live p
 | Change the order | The arrows |
 | Delete it | The bin. **Undo** shows for a few seconds. |
 | Hide or reorder whole sections | **Page & menu** |
+| Add, rename, move or remove a keyword | **Skills**. Type it and press Enter, click it to rename, use the left and right arrow keys to move it, or the cross to remove it. Known tools get their logo by themselves. |
+| Change what the terminal types | **Skills**, then **Terminal demos** |
+| Pick the main theme, or remove the theme button | **Colours** |
+| Make a section with sub-headings | **Custom sections**, **Add section**, then **Add sub-heading**. Choose **Containers** or **Rows**. |
 | Turn off the spacecraft or the Miller's planet clock | The tick box in **Profile** or **Quotes** |
 
 **Publish** saves one commit to GitHub, and Vercel rebuilds the site in about a minute. Unpublished text is kept in your browser.
@@ -98,7 +104,22 @@ Writing tips: `**words**` makes text bright, and `*words*` in a heading draws it
 
 **Editing files on your computer?** Run `git pull` first, because publishing from `/admin` changes the copy on GitHub. Afterwards run `git add .`, `git commit -m "Update"` and `git push`.
 
-The Word résumé is separate from the site. When it changes, save it as a PDF and replace it in **Profile**. The PDF is public, and so is any phone number in it.
+### Open certificates and the résumé from Google Drive
+
+1. In Drive, right-click the file, choose **Share**, set it to **Anyone with the link** as **Viewer**, then **Copy link**.
+2. For a certificate, open **Awards & certificates**, click the certificate and paste it in **Link to the certificate**.
+3. For the résumé, open **Profile** and paste it in **Résumé link (Google Drive)**.
+4. Press **Publish**.
+
+When your résumé changes, right-click the file in Drive and choose **Manage versions**, then upload the new PDF there. The link stays the same, so the site needs no change. Deleting the file and uploading another makes a new link. Anyone can open these files, and see any phone number in them.
+
+### Change the code
+
+1. In this folder, run `git pull`.
+2. Change the files, then check them with `node dev.mjs`.
+3. Run `git add .`, `git commit -m "What changed"` and `git push`. Vercel deploys it in about a minute.
+
+To add a colour theme, copy a line in `src/themes.js` and change its colours.
 
 ## 5. Your GitHub profile page
 
@@ -108,7 +129,7 @@ GitHub shows the README of a **public** repository named exactly like your usern
 node profile.mjs https://YOUR-SITE.vercel.app
 ```
 
-It saves to the `maddy0001` folder next to this one. Hidden entries are left out. After you add something in `/admin`, run `git pull`, then `node profile.mjs`, then commit and push the `maddy0001` folder.
+It saves the page, a timeline and a tools chart to the `maddy0001` folder next to this one. That repository also has a GitHub Action that redraws your contributions, languages and repository counts every day. Hidden entries are left out. After you add something in `/admin`, run `git pull`, then `node profile.mjs`, then commit and push the `maddy0001` folder.
 
 ## If something goes wrong
 
@@ -132,9 +153,12 @@ It saves to the `maddy0001` folder next to this one. Hidden entries are left out
 | `public/uploads/` | Résumé and pictures |
 | `public/og-image.png` | The picture shown when the link is shared. Replace it if your name or title changes. |
 | `src/render.js`, `src/site.css`, `src/main.js` | The page, its look and its animation |
+| `src/themes.js` | Every colour, for the site, the editor's theme list and the GitHub page |
+| `src/logos.js` | Tool logos from [Simple Icons](https://simpleicons.org) (CC0) and the names they answer to |
 | `src/admin.*` | The editor |
 | `api/`, `lib/` | Sign-in, checks and saving |
 | `build.mjs`, `dev.mjs`, `profile.mjs` | Build the site, run it locally, write the GitHub profile page |
+| `upgrade.mjs` | Adds new sections to older content without touching what you wrote |
 
 ## Credits
 
