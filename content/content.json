@@ -681,7 +681,7 @@
       "title": "Water Early Warning",
       "subtitle": "Contamination alerts, M.Tech project",
       "badge": "M.Tech",
-      "text": "Watches water quality and warns before it turns unsafe. An ensemble classifies potability with 73.2% accuracy, a BiLSTM with attention forecasts pH 24 hours ahead, and SHAP explains each alert on a four-level scale from normal to critical.",
+      "text": "Watches water quality and warns before it turns unsafe. An ensemble classifies potability with 73.2% accuracy, a BiLSTM with attention forecasts pH 24 hours ahead, and SHAP explains each alert on a four-level scale from normal to critical. I presented the paper behind it at the ICESC 2026 conference.",
       "stats": [
         {
           "value": "90.9%",
@@ -746,6 +746,13 @@
   },
   "awards": [
     {
+      "rank": "Paper",
+      "name": "ICESC 2026, real-time water quality monitoring",
+      "when": "2026",
+      "link": "",
+      "hidden": false
+    },
+    {
       "rank": "Top 5",
       "name": "TANFINET Hackathon, NetFault-AI",
       "when": "2026",
@@ -778,6 +785,18 @@
     {
       "name": "Agentic AI Internship 7.0",
       "issuer": "Infosys Springboard",
+      "link": "",
+      "hidden": false
+    },
+    {
+      "name": "Agentic AI Foundations Associate",
+      "issuer": "Oracle",
+      "link": "",
+      "hidden": false
+    },
+    {
+      "name": "GCI World 2026, Data Science",
+      "issuer": "The University of Tokyo",
       "link": "",
       "hidden": false
     },
